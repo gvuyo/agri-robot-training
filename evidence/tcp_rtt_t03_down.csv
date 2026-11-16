@@ -1,0 +1,2 @@
+run_id,seq_id,payload_bytes,rtt_us,result
+L1_TCP_T03_DOWN,0,128,NA,CONNECT_FAIL:Connection refused

@@ -5,7 +5,7 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 
-const int PORT = 8080;
+const int PORT = 5050;
 
 // Day 4 核心：實作 Socket Descriptor 的 RAII 資源管理器
 class SafeSocket {

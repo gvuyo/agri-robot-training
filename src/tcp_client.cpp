@@ -6,7 +6,7 @@
 #include <sys/socket.h>
 #include <arpa/inet.h>
 
-const int PORT = 8080;
+const int PORT = 5050;
 
 class SafeSocket {
 public:
