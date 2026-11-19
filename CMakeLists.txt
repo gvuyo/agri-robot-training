@@ -8,7 +8,6 @@ include_directories(include)
 
 add_library(tractor_state_lib src/tractor_state.cpp)
 
-# W1 執行檔
 add_executable(hello_cxx src/hello_cxx.cpp)
 add_executable(test_tractor tests/test_tractor_state.cpp)
 target_link_libraries(test_tractor tractor_state_lib)
@@ -17,6 +16,8 @@ target_link_libraries(tcp_server tractor_state_lib)
 add_executable(tcp_client src/tcp_client.cpp)
 target_link_libraries(tcp_client tractor_state_lib)
 
-# W2 Day 2: TCP Tractor Server & Client
 add_executable(tcp_tractor_server src/tcp_tractor_server.cpp)
 add_executable(tcp_tractor_client src/tcp_tractor_client.cpp)
+
+add_executable(udp_telemetry_sender src/udp_telemetry_sender.cpp)
+add_executable(udp_telemetry_receiver src/udp_telemetry_receiver.cpp)
