@@ -42,8 +42,89 @@ Reject truncated header or payload.
 Detect duplicate sequence per sender and run.
 Do not use invalid packets to update tractor state.
 
-## 7. Open Design Items
-Define the exact payload layouts for all three types.
-Define integer/float scaling and field units.
-Define sequence reset and timestamp origin rules.
-Finalize error codes and test vectors.
+## 7. Payload Definitions
+
+### 7.1 HEARTBEAT (0x01)
+Payload length: 0 bytes.
+Header sequence and timestamp identify the update.
+
+### 7.2 TRACTOR_STATE (0x02)
+Payload length: exactly 24 bytes.
+
+| Offset | Field | Type | Encoding |
+|---|---|---|---|
+| 0 | tractor_id | ASCII[16] | Zero-padded |
+| 16 | speed | uint16 | m/s x 100 |
+| 18 | heading | uint16 | degrees x 10 |
+| 20 | engine_rpm | uint16 | rpm |
+| 22 | pto_rpm | uint16 | rpm |
+
+Allowed ranges:
+- tractor_id: 1-16 printable ASCII bytes, right-padded with 0x00.
+- speed: 0-3000 (0.00-30.00 m/s).
+- heading: 0-3599 (0.0-359.9 degrees).
+- engine_rpm: 0-8000.
+- pto_rpm: 0-2000.
+
+All integer fields use Big-endian encoding.
+Sequence and timestamp are stored in the header.
+
+### 7.3 COMMAND (0x03)
+Payload length: exactly 4 bytes.
+
+| Offset | Field | Type |
+|---|---|---|
+| 0 | command_id | uint8 |
+| 1 | reserved | uint8 |
+| 2 | parameter | uint16 |
+
+Commands:
+- 0x01 SET_MODE: 0=MANUAL, 1=AUTO, 2=ESTOP.
+- 0x02 SET_TARGET_SPEED: parameter is m/s x 100, range 0-3000.
+
+Reserved byte must be zero.
+
+## 8. Encoding and Validation Rules
+
+- The fixed header is exactly 18 bytes.
+- The complete packet is 18 + payload_length bytes.
+- All multi-byte integers use Big-endian encoding.
+- Encoders must reject non-finite or out-of-range values.
+- Scaled values must be representable at the declared precision.
+- Encoders must use explicit byte writes, never raw struct memory.
+- Decoders reject truncated headers and payloads.
+- Decoders reject excess bytes and type/length mismatches.
+- Decoders reject invalid tractor IDs and nonzero reserved bytes.
+- Unknown commands and unsupported versions are rejected.
+- Invalid messages must not modify application state.
+
+## 9. Sequence and Clock Rules
+
+- Sequence is uint32 and increases for each generated message.
+- Sequence starts at zero for each new sender run.
+- Sender identity and run boundaries are external metadata.
+- Duplicate detection is scoped to a sender and run.
+- A receiver must reset sequence state for a new run.
+- Sequence wraparound must be handled explicitly.
+- Timestamp uses sender steady_clock nanoseconds.
+- Cross-host timestamp subtraction is not valid without
+  verified clock synchronization and origin conversion.
+
+## 10. Transport Framing
+
+- UDP: exactly one complete message per datagram.
+- TCP: first accumulate 18 header bytes.
+- Validate magic, version, type and payload length.
+- Then accumulate exactly payload_length additional bytes.
+- The parser must retain bytes belonging to later messages.
+- Maximum payload length is 1024 bytes.
+
+## 11. Test Requirements
+
+- Deterministic encoding with fixed test inputs.
+- HEARTBEAT, TRACTOR_STATE and COMMAND round-trip tests.
+- Wrong magic and unsupported version rejection.
+- Truncated header and payload rejection.
+- Oversize length and unknown type rejection.
+- Duplicate sequence detection.
+- Hex dump comparison with reference test vectors.
