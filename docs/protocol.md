@@ -128,3 +128,36 @@ Reserved byte must be zero.
 - Oversize length and unknown type rejection.
 - Duplicate sequence detection.
 - Hex dump comparison with reference test vectors.
+
+## 12. Canonical Encoding Rules
+
+### 12.1 Scaled Integer
+- speed_mps is encoded as uint16(speed_mps * 100).
+- heading_deg is encoded as uint16(heading_deg * 10).
+- Both values must be finite and within their defined ranges.
+- Input must be representable at the specified precision.
+- The encoder must reject values requiring implicit rounding.
+- The decoder returns speed / 100.0 and heading / 10.0.
+- Floating-point comparison may use a small tolerance
+  for binary representation error, not for rounding.
+
+### 12.2 Tractor ID
+- The ID contains 1 to 16 printable ASCII bytes (0x20-0x7E).
+- Bytes after a shorter ID must be 0x00.
+- An ID with exactly 16 characters needs no terminator.
+- Embedded 0x00 followed by nonzero data is invalid.
+- Empty IDs and non-printable characters are invalid.
+
+### 12.3 COMMAND
+- Reserved byte must always equal 0x00.
+- SET_MODE parameters: 0=MANUAL, 1=AUTO, 2=ESTOP.
+- SET_TARGET_SPEED parameters: 0 through 3000.
+- All other command IDs or parameter values are invalid.
+
+### 12.4 Version 0.1 Scope
+- This version defines the binary wire format.
+- Duplicate tracking is performed by receiver state,
+  not by a stateless packet decoder.
+- Sender/run identity is managed outside this packet.
+- No network transmission or remote actuation is implied
+  by successful serialization tests.
