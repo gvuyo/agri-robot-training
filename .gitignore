@@ -1,1 +1,11 @@
 build/
+
+# W2 historical evidence - keep locally, do not commit
+docs/protocol.md.day1-backup
+evidence/r1_receiver_env.txt
+evidence/udp_rx_l1_300s.csv
+evidence/udp_tx_l1_300s.csv
+evidence/udp_tx_r1_300s.csv
+evidence/w2_tcp_lan.pcap
+evidence/w2_udp_lan_tx.pcap
+evidence/w2_udp_local.pcap
