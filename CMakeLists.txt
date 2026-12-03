@@ -25,6 +25,7 @@ add_executable(udp_telemetry_receiver src/udp_telemetry_receiver.cpp)
 # W3 Binary Protocol Library
 add_library(agri_protocol_lib
     src/protocol.cpp
+    src/sequence_tracker.cpp
 )
 
 target_include_directories(agri_protocol_lib
@@ -65,3 +66,17 @@ target_link_libraries(test_protocol_payload
 )
 
 gtest_discover_tests(test_protocol_payload)
+
+
+# W3 Sequence Tracker Tests
+add_executable(test_sequence_tracker
+    tests/test_sequence_tracker.cpp
+)
+
+target_link_libraries(test_sequence_tracker
+    PRIVATE
+        agri_protocol_lib
+        GTest::gtest_main
+)
+
+gtest_discover_tests(test_sequence_tracker)

@@ -161,3 +161,16 @@ Reserved byte must be zero.
 - Sender/run identity is managed outside this packet.
 - No network transmission or remote actuation is implied
   by successful serialization tests.
+
+## 13. Sequence Tracker Behavior
+
+- The sender starts sequence numbering at zero for each new run.
+- The sender increments the sequence for each generated message.
+- The receiver tracks received sequence values per (sender_id, run_id).
+- The SequenceTracker detects duplicate values within a registered run.
+- The SequenceTracker does not enforce sequence ordering or require
+  the first received sequence to be zero.
+- Before sequence values are reused after uint32 wraparound, the sender
+  must end the current run and start a new run with a new run_id.
+- The receiver must not infer a wraparound event from the sequence
+  value alone.

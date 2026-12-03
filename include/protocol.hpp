@@ -33,7 +33,12 @@ enum class ProtocolError {
     INVALID_MAGIC,
     INVALID_VERSION,
     INVALID_TYPE,
-    PAYLOAD_TOO_LARGE
+    PAYLOAD_TOO_LARGE,
+    TRUNCATED_HEADER,
+    TRUNCATED_PAYLOAD,
+    EXCESS_BYTES,
+    TYPE_LENGTH_MISMATCH,
+    INVALID_PAYLOAD
 };
 
 struct DecodeResult {
@@ -45,9 +50,29 @@ struct DecodeResult {
     }
 };
 
-std::vector<uint8_t> encode_header(const Header& header);
+struct Frame {
+    Header header;
+    std::vector<uint8_t> payload;
+};
 
+struct FrameDecodeResult {
+    Frame frame;
+    ProtocolError error = ProtocolError::NONE;
+
+    bool ok() const {
+        return error == ProtocolError::NONE;
+    }
+};
+
+std::vector<uint8_t> encode_header(const Header& header);
 DecodeResult decode_header(const std::vector<uint8_t>& data);
+
+std::vector<uint8_t> encode_frame(
+    const Header& header,
+    const std::vector<uint8_t>& payload
+);
+
+FrameDecodeResult decode_frame(const std::vector<uint8_t>& data);
 
 } // namespace protocol
 } // namespace agri
