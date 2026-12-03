@@ -21,3 +21,30 @@ add_executable(tcp_tractor_client src/tcp_tractor_client.cpp)
 
 add_executable(udp_telemetry_sender src/udp_telemetry_sender.cpp)
 add_executable(udp_telemetry_receiver src/udp_telemetry_receiver.cpp)
+
+# W3 Binary Protocol Library
+add_library(agri_protocol_lib
+    src/protocol.cpp
+)
+
+target_include_directories(agri_protocol_lib
+    PUBLIC ${PROJECT_SOURCE_DIR}/include
+)
+
+# W3 Protocol Unit Tests
+enable_testing()
+
+find_package(GTest REQUIRED)
+
+add_executable(test_protocol
+    tests/test_protocol.cpp
+)
+
+target_link_libraries(test_protocol
+    PRIVATE
+        agri_protocol_lib
+        GTest::gtest_main
+)
+
+include(GoogleTest)
+gtest_discover_tests(test_protocol)
