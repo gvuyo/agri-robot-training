@@ -112,17 +112,29 @@ TEST(ProtocolFrame, EncodesHeartbeatFrame) {
     header.type = MessageType::HEARTBEAT;
     header.payload_length = 0;
     header.sequence = 1;
+    header.timestamp_ns = 1000;
 
     const auto payload = encode_heartbeat_payload();
     const auto frame = encode_frame(header, payload);
 
+    const std::vector<uint8_t> expected = {
+        0xA6, 0x31, 0x01, 0x01,
+        0x00, 0x00,
+        0x00, 0x00, 0x00, 0x01,
+        0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x03, 0xE8
+    };
+
     EXPECT_EQ(frame.size(), 18);
+    EXPECT_EQ(frame, expected);
 }
 
 TEST(ProtocolFrame, EncodesTractorStateFrame) {
     Header header;
     header.type = MessageType::TRACTOR_STATE;
     header.payload_length = 24;
+    header.sequence = 2;
+    header.timestamp_ns = 1000;
 
     TractorStatePayload state;
     state.tractor_id = "TRACTOR-01";
@@ -134,13 +146,35 @@ TEST(ProtocolFrame, EncodesTractorStateFrame) {
     const auto payload = encode_tractor_state_payload(state);
     const auto frame = encode_frame(header, payload);
 
+    const std::vector<uint8_t> expected = {
+        // Header: 18 bytes
+        0xA6, 0x31, 0x01, 0x02,
+        0x00, 0x18,
+        0x00, 0x00, 0x00, 0x02,
+        0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x03, 0xE8,
+
+        // Payload: 24 bytes
+        0x54, 0x52, 0x41, 0x43,
+        0x54, 0x4F, 0x52, 0x2D,
+        0x30, 0x31, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00,
+        0x04, 0xD2,
+        0x03, 0x89,
+        0x09, 0xC4,
+        0x02, 0x1C
+    };
+
     EXPECT_EQ(frame.size(), 42);
+    EXPECT_EQ(frame, expected);
 }
 
 TEST(ProtocolFrame, EncodesCommandFrame) {
     Header header;
     header.type = MessageType::COMMAND;
     header.payload_length = 4;
+    header.sequence = 3;
+    header.timestamp_ns = 1000;
 
     CommandPayload command;
     command.command_id = CommandId::SET_MODE;
@@ -149,7 +183,20 @@ TEST(ProtocolFrame, EncodesCommandFrame) {
     const auto payload = encode_command_payload(command);
     const auto frame = encode_frame(header, payload);
 
+    const std::vector<uint8_t> expected = {
+        // Header: 18 bytes
+        0xA6, 0x31, 0x01, 0x03,
+        0x00, 0x04,
+        0x00, 0x00, 0x00, 0x03,
+        0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x03, 0xE8,
+
+        // Payload: SET_MODE, AUTO
+        0x01, 0x00, 0x00, 0x01
+    };
+
     EXPECT_EQ(frame.size(), 22);
+    EXPECT_EQ(frame, expected);
 }
 
 TEST(ProtocolFrame, DecodesHeartbeatFrame) {

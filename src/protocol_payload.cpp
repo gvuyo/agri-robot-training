@@ -43,18 +43,19 @@ bool scale_exactly(double value,
                    double scale,
                    uint16_t maximum,
                    uint16_t& encoded) {
-    if (!std::isfinite(value) || value < 0.0) {
+    const double max_value =
+        static_cast<double>(maximum) / scale;
+
+    if (!std::isfinite(value) ||
+        value < 0.0 ||
+        value > max_value) {
         return false;
     }
 
     const double scaled = value * scale;
-
-    if (scaled > static_cast<double>(maximum) + 1e-9) {
-        return false;
-    }
-
     const double nearest = std::round(scaled);
 
+    // Tolerance only compensates for floating-point representation.
     if (std::fabs(scaled - nearest) > 1e-9) {
         return false;
     }

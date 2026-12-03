@@ -118,7 +118,10 @@ Reserved byte must be zero.
 - Then accumulate exactly payload_length additional bytes.
 - The parser must retain bytes belonging to later messages.
 - Maximum payload length is 1024 bytes.
-
+- TCP stream framing is a transport integration requirement.
+- The TCP stream parser is not implemented or tested in W3 v0.1.
+- W3 v0.1 currently implements message serialization,
+  deserialization, validation, and sequence tracking.
 ## 11. Test Requirements
 
 - Deterministic encoding with fixed test inputs.

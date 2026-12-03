@@ -89,6 +89,45 @@ TEST(TractorStatePayload, RejectsImplicitRounding) {
     );
 }
 
+
+TEST(TractorStatePayload, AcceptsMaximumSpeed) {
+    TractorStatePayload payload;
+    payload.tractor_id = "TRACTOR-01";
+    payload.speed_mps = 30.00;
+
+    EXPECT_NO_THROW(encode_tractor_state_payload(payload));
+}
+
+TEST(TractorStatePayload, RejectsSpeedAboveMaximum) {
+    TractorStatePayload payload;
+    payload.tractor_id = "TRACTOR-01";
+    payload.speed_mps = 30.0000000001;
+
+    EXPECT_THROW(
+        encode_tractor_state_payload(payload),
+        std::invalid_argument
+    );
+}
+
+TEST(TractorStatePayload, AcceptsMaximumHeading) {
+    TractorStatePayload payload;
+    payload.tractor_id = "TRACTOR-01";
+    payload.heading_deg = 359.9;
+
+    EXPECT_NO_THROW(encode_tractor_state_payload(payload));
+}
+
+TEST(TractorStatePayload, RejectsHeadingAboveMaximum) {
+    TractorStatePayload payload;
+    payload.tractor_id = "TRACTOR-01";
+    payload.heading_deg = 359.9000000001;
+
+    EXPECT_THROW(
+        encode_tractor_state_payload(payload),
+        std::invalid_argument
+    );
+}
+
 TEST(TractorStatePayload, RejectsInvalidId) {
     TractorStatePayload payload;
 
