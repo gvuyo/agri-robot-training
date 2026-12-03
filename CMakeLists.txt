@@ -48,3 +48,20 @@ target_link_libraries(test_protocol
 
 include(GoogleTest)
 gtest_discover_tests(test_protocol)
+
+# W3 Payload Codec
+target_sources(agri_protocol_lib
+    PRIVATE src/protocol_payload.cpp
+)
+
+add_executable(test_protocol_payload
+    tests/test_protocol_payload.cpp
+)
+
+target_link_libraries(test_protocol_payload
+    PRIVATE
+        agri_protocol_lib
+        GTest::gtest_main
+)
+
+gtest_discover_tests(test_protocol_payload)
